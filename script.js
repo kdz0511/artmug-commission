@@ -486,7 +486,12 @@
     var h = Math.ceil(document.documentElement.getBoundingClientRect().height);
     window.parent.postMessage({ type: 'cmResize', height: h }, '*');
   }
-  window.addEventListener('load', sendHeight);
+  // 아트머그가 받을 준비가 늦을 수 있어서 열린 뒤 몇 번 더 보냄
+  window.addEventListener('load', function () {
+    [0, 200, 600, 1500, 3000, 6000].forEach(function (ms) {
+      setTimeout(sendHeight, ms);
+    });
+  });
   if (window.ResizeObserver) new ResizeObserver(sendHeight).observe(document.documentElement);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(sendHeight);
   sendHeight();
