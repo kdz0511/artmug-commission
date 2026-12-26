@@ -53,31 +53,44 @@
 
   /* 샘플: 썸네일만 먼저 보여주고, 누르면 그 자리에서 재생 */
   CONFIG.samples.forEach(function (s) {
+    if (!s.youtube && !s.video) return; // 영상이 없는 샘플은 건너뜀
     var box = el('div', 'sample');
     var thumb = el('button', 'thumb');
     thumb.type = 'button';
-    if (s.youtube) {
-      thumb.style.backgroundImage = 'url(https://i.ytimg.com/vi/' + s.youtube + '/hqdefault.jpg)';
-      thumb.setAttribute('aria-label', s.title + ' 재생');
-      thumb.appendChild(el('span', 'play'));
-      thumb.addEventListener(
-        'click',
-        function () {
-          var f = document.createElement('iframe');
-          f.src = 'https://www.youtube-nocookie.com/embed/' + s.youtube + '?autoplay=1';
-          f.allow = 'autoplay; encrypted-media; picture-in-picture';
-          f.allowFullscreen = true;
-          f.title = s.title;
-          thumb.textContent = '';
-          thumb.appendChild(f);
-          thumb.style.cursor = 'default';
-        },
-        { once: true },
-      );
-    } else {
-      thumb.disabled = true;
-      thumb.appendChild(el('span', 'empty', 'CONFIG.samples에 유튜브 ID를 넣으면 썸네일이 보입니다'));
-    }
+    var cover = s.cover || (s.youtube ? 'https://i.ytimg.com/vi/' + s.youtube + '/hqdefault.jpg' : '');
+    if (cover) thumb.style.backgroundImage = 'url("' + cover + '")';
+    thumb.setAttribute('aria-label', s.title + ' 재생');
+    thumb.appendChild(el('span', 'play'));
+    thumb.addEventListener('click', function () {
+      var player;
+      if (s.youtube) {
+        player = el('iframe');
+        player.src = 'https://www.youtube-nocookie.com/embed/' + s.youtube + '?autoplay=1';
+        player.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+        player.allowFullscreen = true;
+      } else {
+        player = el('video');
+        player.controls = true;
+        player.playsInline = true;
+        if (cover) player.poster = cover;
+        player.src = s.video;
+        // 다른 샘플을 틀면 먼저 틀던 영상은 멈춤
+        player.addEventListener('play', function () {
+          Array.prototype.forEach.call(document.querySelectorAll('.thumb video'), function (v) {
+            if (v !== player) v.pause();
+          });
+        });
+      }
+      player.title = s.title;
+      var screen = el('div', 'thumb playing');
+      screen.appendChild(player);
+      box.replaceChild(screen, thumb);
+      if (player.play) {
+        var started = player.play();
+        if (started && started.catch) started.catch(function () {});
+        player.focus();
+      }
+    });
     box.appendChild(thumb);
     box.appendChild(el('h3', '', s.title));
     box.appendChild(el('p', '', s.desc));

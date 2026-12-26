@@ -25,10 +25,13 @@ var CONFIG = {
   stepsNote: '분홍 칸은 제가, 회색 칸은 의뢰자분이 하는 일입니다!',
   periodTitle: '타입별 작업 기간',   // 기간은 아래 types의 period에서 바꾸기
 
-  // 샘플. youtube에는 영상 주소의 v= 뒤 ID만 넣기
+  // 샘플. 영상을 넣는 방법은 두 가지
+  // 1) 유튜브: youtube에 영상 주소의 v= 뒤 ID만 넣기
+  // 2) 파일: samples 폴더에 영상과 표지 그림을 넣고 video, cover에 경로 적기 (영상은 100MB 미만)
+  // 둘 다 비어 있는 샘플은 페이지에 안 보임
   samples: [
-    { title: '샘플 곡 제목 1', desc: '자막타입', youtube: '' },
-    { title: '샘플 곡 제목 2', desc: 'A타입', youtube: '' },
+    { title: '나 아이돌 선언', desc: 'A타입', video: 'samples/idol.mp4', cover: 'samples/idol.jpg' },
+    { title: '샘플 곡 제목 2', desc: '자막타입', youtube: '' },
     { title: '샘플 곡 제목 3', desc: 'A타입, 듀엣', youtube: '' },
     { title: '샘플 곡 제목 4', desc: 'B타입', youtube: '' }
   ],
